@@ -1,0 +1,146 @@
+<ion-content>
+  <ion-refresher slot="fixed" (ionRefresh)="refresh($any($event))"
+    ><ion-refresher-content></ion-refresher-content
+  ></ion-refresher>
+
+  <div class="page-head">
+    <h1>{{ section() === 'friends' ? 'Mes Amis' : 'Communautés' }}</h1>
+    <app-notification-bell />
+  </div>
+  <div class="search-row">
+    @if (section() === 'friends') {
+      <ion-searchbar placeholder="Rechercher…" (ionInput)="query.set($any($event.target).value ?? '')"></ion-searchbar>
+      <button class="round-action" (click)="addByTag()" aria-label="Ajouter un ami">
+        <app-icon name="person_add" />
+      </button>
+    } @else {
+      <span class="grow"></span>
+      <button class="round-action" (click)="communitiesList.menu()" aria-label="Créer ou rejoindre une communauté">
+        <app-icon name="add" />
+      </button>
+    }
+  </div>
+  <ion-segment class="sections" [value]="section()" (ionChange)="section.set($any($event.detail.value))">
+    <ion-segment-button value="friends">Amis</ion-segment-button>
+    <ion-segment-button value="communities">Communautés</ion-segment-button>
+  </ion-segment>
+
+  <div [hidden]="section() !== 'communities'">
+    <app-communities-list #communitiesList />
+  </div>
+
+  @if (section() === 'friends') {
+    @if (query().trim()) {
+      <p class="section-title">Résultats</p>
+      <div class="card list">
+        @for (user of results(); track user.userId) {
+          <div class="row item">
+            <button class="row who" (click)="nav.person(user.userId, people.myId())">
+              <app-avatar [userId]="user.userId" />
+              <span class="grow"
+                ><strong>{{ user.userName }}</strong
+                ><small class="muted">{{ user.userName }}#{{ user.hashtag }}</small></span
+              >
+            </button>
+            @if (user.relationStatus === 'FRIENDS') {
+              <small class="muted">Ami</small>
+            } @else if (isOutgoing(user)) {
+              <small class="muted">Envoyée</small>
+            } @else if (isIncoming(user)) {
+              <button class="btn btn-primary small" [disabled]="busy().has(user.userId)" (click)="accept(user)">
+                Accepter
+              </button>
+            } @else {
+              <button
+                class="btn btn-secondary"
+                [disabled]="busy().has(user.userId)"
+                (click)="add(user)"
+                [attr.aria-label]="'Ajouter ' + user.userName"
+              >
+                <app-icon name="person_add"></app-icon>
+              </button>
+            }
+          </div>
+        } @empty {
+          <p class="muted item">Personne ne correspond.</p>
+        }
+      </div>
+    } @else {
+      @if (incoming().length) {
+        <p class="section-title">Demandes reçues</p>
+        <div class="card list">
+          @for (user of incoming(); track user.userId) {
+            <div class="row item">
+              <button class="row who" (click)="nav.person(user.userId, people.myId())">
+                <app-avatar [userId]="user.userId" />
+                <span class="grow"
+                  ><strong>{{ user.userName }}</strong
+                  ><small class="muted">veut devenir votre ami</small></span
+                >
+              </button>
+              <button
+                class="btn btn-secondary round"
+                [disabled]="busy().has(user.userId)"
+                (click)="reject(user)"
+                aria-label="Refuser"
+              >
+                <app-icon name="close"></app-icon>
+              </button>
+              <button
+                class="btn btn-primary round"
+                [disabled]="busy().has(user.userId)"
+                (click)="accept(user)"
+                aria-label="Accepter"
+              >
+                <app-icon name="check"></app-icon>
+              </button>
+            </div>
+          }
+        </div>
+      }
+
+      <p class="section-title">{{ friendships().length ? 'Amis (' + friendships().length + ')' : 'Amis' }}</p>
+      <div class="card list">
+        @for (friend of friendships(); track friend.userId) {
+          <button class="row item who" (click)="nav.person(friend.userId, people.myId())">
+            <app-avatar [userId]="friend.userId" />
+            <span class="grow"
+              ><strong>{{ friend.userName }}</strong
+              ><small class="muted">{{ line(friend) }}</small></span
+            >
+            @if (friend.proposal && friend.proposedByFriend) {
+              <app-icon
+                name="auto_awesome.fill"
+                class="orange"
+                aria-label="Proposition de proximité en attente"
+              ></app-icon>
+            }
+            <app-icon name="chevron_right" class="faint"></app-icon>
+          </button>
+        } @empty {
+          @if (loaded()) {
+            <p class="muted item">Pas encore d'amis : ajoutez-les par leur tag ou cherchez-les.</p>
+          }
+        }
+      </div>
+
+      @if (outgoing().length) {
+        <p class="section-title">Demandes envoyées</p>
+        <div class="card list">
+          @for (user of outgoing(); track user.userId) {
+            <div class="row item">
+              <app-avatar [userId]="user.userId" />
+              <span class="grow"
+                ><strong>{{ user.userName }}</strong
+                ><small class="muted">en attente</small></span
+              >
+              <button class="btn btn-secondary small" [disabled]="busy().has(user.userId)" (click)="cancel(user)">
+                Annuler
+              </button>
+            </div>
+          }
+        </div>
+      }
+    }
+  }
+</ion-content>

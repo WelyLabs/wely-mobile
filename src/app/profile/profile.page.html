@@ -1,0 +1,197 @@
+<ion-content>
+  <ion-refresher slot="fixed" (ionRefresh)="load($any($event))"
+    ><ion-refresher-content></ion-refresher-content
+  ></ion-refresher>
+
+  <div class="top-actions">
+    <button class="icon-button" (click)="nav.open('preferences')" aria-label="Préférences">
+      <app-icon name="settings" />
+    </button>
+    <app-notification-bell />
+  </div>
+
+  @if (me(); as me) {
+    <app-profile-hero
+      [userId]="me.id"
+      [name]="displayName()"
+      [subtitle]="me.userName + '#' + me.hashtag + (since() ? ' · sur Wely depuis ' + since() : '')"
+    >
+      <button
+        picture
+        class="camera"
+        (click)="pickPicture()"
+        [disabled]="uploading()"
+        aria-label="Changer la photo de profil"
+      >
+        @if (uploading()) {
+          <ion-spinner name="crescent"></ion-spinner>
+        } @else {
+          <app-icon name="photo_camera.fill" />
+        }
+      </button>
+      @if (about()?.bio || about()?.interests?.length) {
+        @if (about()?.bio) {
+          <p class="bio">{{ about()?.bio }}</p>
+        }
+        <div class="tags interests">
+          @for (interest of about()?.interests ?? []; track interest; let i = $index) {
+            <span [class]="'tag tint-' + (i % 4)">{{ interest }}</span>
+          }
+          <button class="edit-about" (click)="editAbout()" aria-label="Modifier ta présentation">
+            <app-icon name="edit" />
+          </button>
+        </div>
+      } @else {
+        <button class="add-about" (click)="editAbout()">
+          <app-icon name="add" /> Ajoute une phrase et tes centres d'intérêt
+        </button>
+      }
+      <button class="btn btn-secondary large" (click)="edit()"><app-icon name="edit" /> Modifier le profil</button>
+    </app-profile-hero>
+  } @else {
+    <div class="loading"><ion-spinner></ion-spinner></div>
+  }
+
+  @if (summary(); as s) {
+    <p class="section-title">Ton année Wely</p>
+    <section class="card year">
+      <div class="stats">
+        <span
+          ><strong>{{ s.outingsThisYear }}</strong
+          ><small>sorties<br />cette année</small></span
+        >
+        <span
+          ><strong>{{ s.outingsThisMonth }}</strong
+          ><small>ce mois-ci</small></span
+        >
+        <span
+          ><strong>{{ s.organizedThisYear }}</strong
+          ><small>organisées</small></span
+        >
+        <span
+          ><strong>{{ s.placesThisYear }}</strong
+          ><small>lieux</small></span
+        >
+      </div>
+      @if (s.newFriendsThisYear?.length; as count) {
+        <div class="row line">
+          <app-avatar-stack [userIds]="newFriendIds(s)" [limit]="4" [size]="30" />
+          <span>{{ count === 1 ? '1 nouvel ami cette année' : count + ' nouveaux amis cette année' }}</span>
+        </div>
+      }
+      @for (upgrade of s.upgradesThisYear ?? []; track upgrade.userId) {
+        <button class="row line link" (click)="nav.person(upgrade.userId, people.myId())">
+          <app-avatar [userId]="upgrade.userId" [size]="30" />
+          <span class="grow">{{ upgradeText(upgrade.userId, upgrade) }}</span>
+          <span>{{ upgradeEmoji(upgrade.closeness) }}</span>
+        </button>
+      }
+      @if (s.topFriendsThisYear?.length) {
+        <small class="muted label">Tes compagnons de sortie</small>
+        <div class="podium">
+          @for (companion of (s.topFriendsThisYear ?? []).slice(0, 3); track companion.userId; let rank = $index) {
+            <button (click)="nav.person(companion.userId, people.myId())">
+              <span class="medal-wrap">
+                <app-avatar [userId]="companion.userId" [size]="48" />
+                <span class="medal">{{ medals[rank] }}</span>
+              </span>
+              <small class="ellipsis">{{ people.plainName(companion.userId) }}</small>
+              <small class="muted">{{
+                companion.outingsTogether === 1 ? '1 sortie' : companion.outingsTogether + ' sorties'
+              }}</small>
+            </button>
+          }
+        </div>
+      }
+    </section>
+
+    @if (s.upcoming.length) {
+      <div class="section-row">
+        <p class="section-title grow">À venir</p>
+        <small class="muted count">{{ s.upcoming.length }} prévu{{ s.upcoming.length > 1 ? 's' : '' }}</small>
+      </div>
+      <div class="rail">
+        @for (event of s.upcoming; track event.id) {
+          <app-event-tile
+            class="upcoming"
+            [event]="event"
+            [height]="170"
+            [line]="upcomingLine(event)"
+            [badge]="countdown(event)"
+            (click)="nav.event(event.id)"
+          />
+        }
+      </div>
+    }
+    @if (s.circle.length) {
+      <p class="section-title">Mon cercle</p>
+      <div class="circle">
+        @for (companion of s.circle; track companion.userId) {
+          <button (click)="nav.person(companion.userId, people.myId())">
+            <app-avatar [userId]="companion.userId" [size]="56" />
+            <small class="ellipsis">{{ people.plainName(companion.userId) }}</small>
+            <small class="muted">{{ companion.outingsTogether }} sorties</small>
+          </button>
+        }
+      </div>
+    }
+    @if (s.places.length) {
+      <div class="section-row">
+        <p class="section-title grow">Mes lieux</p>
+        <small class="muted count">{{ s.places.length }} endroit{{ s.places.length > 1 ? 's' : '' }}</small>
+      </div>
+      <div class="card list">
+        @if (located().length) {
+          <div #map class="places-map"></div>
+        }
+        @for (place of s.places; track place.label) {
+          <div class="row item">
+            <span class="grow">{{ place.label }}</span>
+            <small class="muted">{{ place.visits }} fois</small>
+          </div>
+        }
+      </div>
+    }
+    @if (s.balances.length) {
+      <p class="section-title">Mes comptes</p>
+      <div class="card list">
+        @for (balance of s.balances; track balance.eventId) {
+          <button class="row item" (click)="nav.event(balance.eventId)">
+            <span class="grow">{{ balance.title }}</span>
+            <strong [class.plus]="balance.netCents >= 0" [class.minus]="balance.netCents < 0">{{
+              money(balance.netCents)
+            }}</strong>
+            <app-icon name="chevron_right" class="faint"></app-icon>
+          </button>
+        }
+      </div>
+    }
+    @if (s.memories.length) {
+      <div class="section-row">
+        <p class="section-title grow">Souvenirs</p>
+        <small class="muted count"
+          >{{ s.pastCount }} événement{{ s.pastCount > 1 ? 's' : '' }} passé{{ s.pastCount > 1 ? 's' : '' }}</small
+        >
+      </div>
+      <div class="tiles">
+        @for (event of s.memories.slice(0, 6); track event.id) {
+          <app-event-tile [event]="event" [height]="150" [line]="monthOf(event)" (click)="nav.event(event.id)" />
+        }
+      </div>
+    }
+  }
+
+  <div class="card list settings">
+    <button class="row item" (click)="nav.open('preferences')">
+      <app-icon name="settings"></app-icon><span class="grow">Préférences</span
+      ><app-icon name="chevron_right" class="faint"></app-icon>
+    </button>
+    <button class="row item" (click)="nav.open('notifications')">
+      <app-icon name="notifications"></app-icon><span class="grow">Notifications</span
+      ><app-icon name="chevron_right" class="faint"></app-icon>
+    </button>
+  </div>
+  <div class="card list">
+    <button class="row item danger" (click)="signOut()">Se déconnecter</button>
+  </div>
+</ion-content>

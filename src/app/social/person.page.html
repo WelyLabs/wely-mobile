@@ -1,0 +1,147 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start"><ion-back-button defaultHref="/tabs/social"></ion-back-button></ion-buttons>
+    @if (isFriend()) {
+      <ion-buttons slot="end">
+        <ion-button (click)="menu()" aria-label="Plus d'actions"
+          ><app-icon slot="icon-only" name="more_horiz"></app-icon
+        ></ion-button>
+      </ion-buttons>
+    }
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <ion-refresher slot="fixed" (ionRefresh)="load(id(), $any($event))"
+    ><ion-refresher-content></ion-refresher-content
+  ></ion-refresher>
+
+  @if (person(); as p) {
+    <div class="page">
+      <app-profile-hero [userId]="p.userId" [name]="displayName()" [subtitle]="p.userName + '#' + p.hashtag">
+        <div class="chips">
+          @if (isFriend()) {
+            <span class="closeness-chip"><app-icon name="favorite" /> {{ labels[closeness()] }}</span>
+          }
+          @if (since()) {
+            <span class="muted">Amis depuis {{ since() }}</span>
+          }
+        </div>
+        @if (birthday()) {
+          <span class="muted">🎂 {{ birthday() }}</span>
+        }
+        @if (profile(); as profile) {
+          @if (profile.bio) {
+            <p class="bio">{{ profile.bio }}</p>
+          }
+          @if (profile.interests.length) {
+            <div class="tags interests">
+              @for (interest of profile.interests; track interest; let i = $index) {
+                <span [class]="'tag tint-' + (i % 4)">{{ interest }}</span>
+              }
+            </div>
+          }
+        }
+        <div class="row actions">
+          @switch (p.relationStatus) {
+            @case ('FRIENDS') {
+              <button class="btn btn-primary grow" (click)="nav.chat('friend', p.userId)">
+                <app-icon name="chat_bubble.fill"></app-icon> Message
+              </button>
+              <button class="btn btn-secondary grow" (click)="showCalendar()">
+                <app-icon name="calendar_today"></app-icon> Agenda
+              </button>
+            }
+            @case ('SENT_BY_THEM') {
+              <button class="btn btn-primary grow" [disabled]="busy()" (click)="accept()">
+                <app-icon name="check"></app-icon> Accepter
+              </button>
+              <button class="btn btn-danger grow" [disabled]="busy()" (click)="reject()">Refuser</button>
+            }
+            @case ('SENT_BY_ME') {
+              <span class="grow muted"><app-icon name="schedule"></app-icon> Demande envoyée</span>
+              <button class="btn btn-secondary" [disabled]="busy()" (click)="cancel()">Annuler</button>
+            }
+            @case ('SELF') {}
+            @default {
+              <button class="btn btn-primary grow" [disabled]="busy()" (click)="add()">
+                <app-icon name="person_add.fill"></app-icon> Ajouter en ami
+              </button>
+            }
+          }
+        </div>
+      </app-profile-hero>
+
+      @if (isFriend()) {
+        <button class="btn btn-secondary block" (click)="proposeOuting()">
+          <app-icon name="calendar_today"></app-icon> Proposer une sortie
+        </button>
+
+        <section class="card panel">
+          <div class="row">
+            <strong class="grow closeness"><app-icon name="favorite.fill"></app-icon> {{ labels[closeness()] }}</strong>
+            <button class="btn btn-plain" (click)="changeCloseness()">Changer</button>
+          </div>
+          <small class="muted">{{ p.userName }} {{ hints[closeness()] }}.</small>
+          @if (p.proposal; as proposal) {
+            @if (p.proposedByFriend) {
+              <p>{{ p.userName }} propose de passer à « {{ labels[proposal] }} » : {{ hints[proposal] }}.</p>
+              <div class="row">
+                <button class="btn btn-primary" [disabled]="busy()" (click)="acceptCloseness()">Accepter</button>
+                <button class="btn btn-secondary" [disabled]="busy()" (click)="declineCloseness()">Refuser</button>
+              </div>
+            } @else {
+              <small class="muted">Vous avez proposé « {{ labels[proposal] }} », en attente.</small>
+            }
+          }
+        </section>
+
+        <button class="card row memories" (click)="nav.open('person', p.userId, 'memories')">
+          <app-icon name="favorite.fill" class="gradient-icon"></app-icon>
+          <span class="grow"
+            ><strong>Vos souvenirs</strong><small class="muted">Votre amitié, sortie après sortie</small></span
+          >
+          <app-icon name="chevron_right" class="faint"></app-icon>
+        </button>
+      }
+      @if (overview(); as o) {
+        <section class="card panel row">
+          <span class="grow">
+            <strong class="big">{{ o.outingsTogether }}</strong>
+            <small class="muted">{{ o.outingsTogether === 1 ? 'sortie ensemble' : 'sorties ensemble' }}</small>
+          </span>
+          <app-icon name="group.fill" class="gradient-icon big-icon"></app-icon>
+        </section>
+        @for (section of sections(); track section.title) {
+          <section class="stack-sm">
+            <h3>{{ section.title }}</h3>
+            @for (event of section.events; track event.id) {
+              <app-compact-event-row [event]="event" (click)="openEvent(event)" />
+            }
+          </section>
+        }
+      }
+      @if (mutual().length) {
+        <section class="stack-sm">
+          <h3>Amis en commun ({{ mutual().length }})</h3>
+          <div class="mutual">
+            @for (friend of mutual(); track friend.userId) {
+              <button (click)="nav.person(friend.userId, people.myId())">
+                <app-avatar [userId]="friend.userId" [name]="friend.userName" [size]="52" />
+                <small class="ellipsis">{{ friend.userName }}</small>
+              </button>
+            }
+          </div>
+        </section>
+      }
+    </div>
+  } @else if (loadError()) {
+    <app-empty
+      title="Profil introuvable"
+      icon="account_circle"
+      message="Ce compte n'existe plus, ou vous n'y avez pas accès."
+    />
+  } @else {
+    <div class="loading"><ion-spinner></ion-spinner></div>
+  }
+</ion-content>

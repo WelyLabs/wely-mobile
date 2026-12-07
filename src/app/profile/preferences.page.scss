@@ -1,0 +1,169 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.intro {
+  margin: 0;
+  font-size: 15px;
+}
+
+.pref {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 18px;
+
+  h3 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 600;
+  }
+
+  > small {
+    font-size: 13px;
+  }
+}
+
+.themes {
+  display: flex;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.theme {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  border: 2px solid transparent;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--bg-subtle) 50%, transparent);
+  color: var(--ink);
+  font: inherit;
+
+  &.selected {
+    border-color: var(--ion-color-primary);
+    background: color-mix(in srgb, var(--brand-blue) 8%, transparent);
+    color: var(--ion-color-primary);
+  }
+
+  .label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .check {
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    font-size: 20px;
+    color: var(--ion-color-primary);
+    background: var(--bg-card);
+    border-radius: 50%;
+  }
+}
+
+// The app drawn in a few strokes: the canvas, a gradient bar, two lines of text.
+.mini {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  height: 64px;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #fcfaf7;
+
+  i {
+    height: 4px;
+    border-radius: 2px;
+    background: rgba(0, 0, 0, 0.1);
+
+    &:first-child {
+      height: 6px;
+      background: var(--brand-gradient-x);
+    }
+
+    &:last-child {
+      width: 24px;
+    }
+  }
+
+  &.dark {
+    background: #121214;
+
+    i:not(:first-child) {
+      background: rgba(255, 255, 255, 0.18);
+    }
+  }
+
+  &.system {
+    background: linear-gradient(90deg, #fcfaf7 50%, #121214 50%);
+  }
+}
+
+.toggles .toggle {
+  padding: 10px 0;
+
+  & + .toggle {
+    border-top: 1px solid var(--border);
+  }
+
+  .grow {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  strong {
+    font-weight: 500;
+  }
+
+  small {
+    font-size: 12px;
+  }
+}
+
+.self-start {
+  align-self: flex-start;
+}
+
+.danger-zone {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 8px;
+
+  ul {
+    margin: 0;
+    padding-inline-start: 20px;
+    font-size: 15px;
+  }
+
+  li::marker {
+    color: var(--danger);
+  }
+
+  label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 15px;
+  }
+
+  small {
+    font-size: 13px;
+  }
+}
+
+.about {
+  font-size: 15px;
+}

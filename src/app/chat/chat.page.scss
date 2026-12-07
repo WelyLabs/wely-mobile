@@ -1,0 +1,286 @@
+.chat-bar {
+  --background: var(--bg-card);
+  border-bottom: 1px solid var(--border);
+
+  ion-back-button {
+    --box-shadow: none;
+  }
+}
+
+.group {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--accent-gradient);
+  color: #fff;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.names {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  text-align: start;
+}
+
+.title {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+
+  &:disabled {
+    opacity: 1;
+  }
+
+  small {
+    font-size: 11px;
+    font-weight: 400;
+    color: var(--ink-2);
+
+    &.online {
+      color: var(--success);
+    }
+  }
+}
+
+.join-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 14px;
+  border: 0;
+  background: var(--success);
+  color: #fff;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.thread {
+  --padding-start: 12px;
+  --padding-end: 12px;
+  --padding-bottom: 8px;
+}
+
+.older {
+  display: flex;
+  margin: 8px auto;
+  font-size: 12px;
+}
+
+.empty {
+  margin-top: 40px;
+  text-align: center;
+  font-size: 15px;
+}
+
+.day {
+  margin: 14px 0 6px;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.system {
+  margin: 4px 0;
+  text-align: center;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+.line {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  margin: 3px 48px 3px 0;
+
+  &.mine {
+    justify-content: flex-end;
+    margin: 3px 0 3px 48px;
+
+    .col {
+      align-items: flex-end;
+    }
+
+    .bubble {
+      background: var(--accent-gradient);
+      box-shadow: none;
+      color: #fff;
+    }
+  }
+}
+
+.spacer {
+  flex: none;
+  width: 26px;
+}
+
+.col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+}
+
+.author {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.bubble {
+  padding: 10px 16px;
+  border-radius: 22px;
+  background: var(--bg-card);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+
+  &.pending {
+    opacity: 0.6;
+  }
+}
+
+.photo {
+  width: 220px;
+  max-height: 440px;
+  min-height: 110px;
+  border-radius: 16px;
+  object-fit: cover;
+  background: var(--bg-subtle);
+  cursor: zoom-in;
+}
+
+.removed {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px;
+  border-radius: 14px;
+  background: var(--bg-subtle);
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+.invitation {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 260px;
+  padding: 12px;
+  border-radius: 22px;
+  background: var(--bg-card);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+
+  small {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--brand-blue);
+  }
+
+  .btn {
+    align-self: flex-start;
+  }
+
+  &.pending {
+    opacity: 0.6;
+  }
+}
+
+.meta {
+  font-size: 11px;
+  color: var(--ink-2);
+}
+
+.retry {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--danger);
+  font: inherit;
+}
+
+// As wely-web: one soft pill holding the photo button, the text and a round send button.
+.composer {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  margin: 6px 4px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 28px;
+  background: var(--bg-subtle);
+
+  ion-textarea {
+    --padding-start: 6px;
+    --padding-end: 6px;
+    --padding-top: 10px;
+    --padding-bottom: 10px;
+    min-height: 0;
+  }
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ion-color-primary);
+  font-size: 22px;
+
+  &.send {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--accent-gradient);
+    color: #fff;
+    font-size: 20px;
+  }
+
+  &:disabled {
+    opacity: 0.35;
+  }
+}
+
+.readonly {
+  margin: 0;
+  padding: 10px 16px;
+  font-size: 13px;
+  text-align: center;
+}
+
+.loading {
+  display: grid;
+  place-items: center;
+  padding-top: 40px;
+}
+
+.photo-button {
+  padding: 0;
+  border: 0;
+  background: none;
+}

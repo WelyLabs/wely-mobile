@@ -1,6 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const baseURL = 'http://localhost:4200';
+// 8100: the origin the local gateway allows; 4200 is wely-web's.
+const baseURL = 'http://localhost:8100';
 
 export default defineConfig({
   testDir: './e2e',
@@ -19,7 +20,7 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: 'npm start -- --port 4200',
+    command: 'npm start',
     url: baseURL,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,

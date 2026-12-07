@@ -1,0 +1,24 @@
+<ion-content>
+  <div class="backdrop" aria-hidden="true"></div>
+  <main>
+    <header>
+      <img src="assets/logo.svg" alt="" width="84" height="84" />
+      <h1>Wely</h1>
+      <p>Organisez vos sorties entre amis,<br />sans vous perdre dans les messages.</p>
+    </header>
+
+    <section class="card">
+      <h2>Connexion</h2>
+      <p class="muted">Heureux de vous revoir !</p>
+      @if (auth.startupFailed()) {
+        <p class="alert">Le service de connexion ne répond pas. Réessayez dans un instant.</p>
+      }
+      @if (auth.signInRefused(); as reason) {
+        <p class="alert">{{ reason }}</p>
+      }
+      <button class="btn btn-primary large block" (click)="signIn()">Se connecter</button>
+      <div class="or"><span>ou</span></div>
+      <button class="btn btn-secondary large block" (click)="signUp()">Créer un compte</button>
+    </section>
+  </main>
+</ion-content>

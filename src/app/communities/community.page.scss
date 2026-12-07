@@ -1,0 +1,74 @@
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 16px;
+  padding: 14px;
+
+  p {
+    margin: 0;
+  }
+
+  .grow {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  small {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+  }
+}
+
+.name {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.badge-button {
+  position: relative;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.camera {
+  position: absolute;
+  right: -6px;
+  bottom: -6px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--bg-card);
+  color: var(--ink);
+  font-size: 12px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+}
+
+.link {
+  gap: 8px;
+  color: var(--ion-color-primary) !important;
+  font-weight: 500;
+}
+
+.footer {
+  margin: 0 20px 8px;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.center {
+  margin: 24px;
+  text-align: center;
+}
+
+.loading {
+  display: grid;
+  place-items: center;
+  padding-top: 60px;
+}

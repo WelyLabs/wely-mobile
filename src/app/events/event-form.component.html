@@ -1,0 +1,182 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button (click)="cancel()">Annuler</ion-button>
+    </ion-buttons>
+    <ion-title>{{ isSurprise() ? 'Anniversaire surprise' : 'Nouvel événement' }}</ion-title>
+    <ion-buttons slot="end">
+      <ion-button strong (click)="create()" [disabled]="!valid() || busy()">Créer</ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <div class="stack">
+    <input
+      class="field title"
+      placeholder="Titre (ex. Afterwork, Rando…)"
+      aria-label="Titre"
+      [ngModel]="title()"
+      (ngModelChange)="title.set($event)"
+    />
+
+    @if (isSurprise()) {
+      <p class="note">
+        <app-icon name="visibility_off" aria-hidden="true"></app-icon>
+        🤫 Surprise : {{ surpriseFor()?.name }} ne verra pas cet événement.
+      </p>
+    }
+
+    <section class="card group">
+      @if (!isSurprise()) {
+        <ion-segment [value]="isPoll() ? 'poll' : 'fixed'" (ionChange)="isPoll.set($event.detail.value === 'poll')">
+          <ion-segment-button value="fixed">Date fixe</ion-segment-button>
+          <ion-segment-button value="poll">Sondage de dates</ion-segment-button>
+        </ion-segment>
+      }
+
+      @if (isPoll()) {
+        @for (slot of slots(); track $index; let i = $index) {
+          <div class="slot">
+            <div class="row">
+              <strong class="grow">Créneau {{ i + 1 }}</strong>
+              @if (slots().length > 2) {
+                <button class="btn btn-plain" (click)="removeSlot(i)" aria-label="Retirer ce créneau">
+                  <app-icon name="delete"></app-icon>
+                </button>
+              }
+            </div>
+            <label
+              >Début
+              <input
+                class="field"
+                type="datetime-local"
+                [value]="slot.start"
+                (change)="updateSlot(i, 'start', $any($event.target).value)"
+            /></label>
+            <label
+              >Fin
+              <input
+                class="field"
+                type="datetime-local"
+                [value]="slot.end"
+                (change)="updateSlot(i, 'end', $any($event.target).value)"
+            /></label>
+          </div>
+        }
+        @if (slots().length < 5) {
+          <button class="btn btn-plain" (click)="addSlot()">
+            <app-icon name="add_circle"></app-icon> Proposer un autre créneau
+          </button>
+        }
+      } @else {
+        <div class="row">
+          <span class="grow">Toute la journée</span>
+          <ion-toggle
+            [checked]="allDay()"
+            (ionChange)="setAllDay($event.detail.checked)"
+            aria-label="Toute la journée"
+          ></ion-toggle>
+        </div>
+        @if (allDay()) {
+          <label
+            >Du <input class="field" type="date" [value]="start()" (change)="start.set($any($event.target).value)"
+          /></label>
+          <label
+            >Au
+            <input
+              class="field"
+              type="date"
+              [min]="start()"
+              [value]="end()"
+              (change)="end.set($any($event.target).value)"
+          /></label>
+        } @else {
+          <label
+            >Début
+            <input
+              class="field"
+              type="datetime-local"
+              [value]="start()"
+              (change)="start.set($any($event.target).value)"
+          /></label>
+          <label
+            >Fin
+            <input
+              class="field"
+              type="datetime-local"
+              [min]="start()"
+              [value]="end()"
+              (change)="end.set($any($event.target).value)"
+          /></label>
+          @if (!isSurprise()) {
+            <button class="btn btn-plain" (click)="findSlot()">
+              <app-icon name="group"></app-icon> Trouver un créneau avec des amis
+            </button>
+          }
+        }
+      }
+    </section>
+    @if (isPast()) {
+      <p class="footer error">
+        {{
+          isPoll()
+            ? 'Un créneau est déjà passé : proposez des dates à venir.'
+            : 'Cette date est déjà passée : choisis un moment à venir.'
+        }}
+      </p>
+    } @else if (isPoll()) {
+      <p class="footer">Proposez 2 à 5 créneaux : les invités votent, vous fixez la date ensuite.</p>
+    } @else if (conflicts().length) {
+      <p class="footer warn">⚠️ Vous avez déjà : {{ conflictTitles() }}</p>
+    }
+
+    <p class="section-label">Où</p>
+    <app-location-field [(label)]="locationModel" [(coordinates)]="coordinatesModel" />
+    <p class="footer">
+      @if (isSurprise()) {
+        Facultatif : vous pourrez le choisir plus tard avec les autres.
+      } @else if (!location().trim()) {
+        Le lieu est obligatoire : une adresse, un bar, « chez moi »…
+      }
+    </p>
+
+    <p class="section-label">Description</p>
+    <textarea
+      class="field"
+      placeholder="Ce qui est prévu, quoi apporter…"
+      aria-label="Description"
+      [ngModel]="details()"
+      (ngModelChange)="details.set($event)"
+    ></textarea>
+
+    @if (!communityId()) {
+      <p class="section-label">Qui le voit</p>
+      <section class="card group">
+        @if (myCommunities().length) {
+          <label>
+            Publier
+            <select class="field" [ngModel]="publishIn()" (ngModelChange)="publishIn.set($event)">
+              <option [ngValue]="null">Mon cercle</option>
+              @for (community of myCommunities(); track community.communityId) {
+                <option [ngValue]="community.communityId">{{ community.name }}</option>
+              }
+            </select>
+          </label>
+        }
+        @if (!publishIn()) {
+          <ion-segment [value]="visibility()" (ionChange)="visibility.set($any($event.detail.value))">
+            @for (v of visibilities; track v.value) {
+              <ion-segment-button [value]="v.value">{{ v.label }}</ion-segment-button>
+            }
+          </ion-segment>
+        }
+      </section>
+      <p class="footer">{{ visibilityHint() }}</p>
+    }
+
+    @if (error()) {
+      <p class="error">{{ error() }}</p>
+    }
+  </div>
+</ion-content>

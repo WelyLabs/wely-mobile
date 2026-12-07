@@ -1,0 +1,221 @@
+<ion-content>
+  <ion-refresher slot="fixed" (ionRefresh)="load(id(), $any($event))">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  @if (event(); as event) {
+    <div class="page">
+      <!-- As wely-web on a phone: the cover across the top, round buttons over it. -->
+      <app-event-cover class="cover" [event]="event" [height]="300">
+        <div class="over">
+          <ion-back-button defaultHref="/tabs/feed"></ion-back-button>
+          <span class="grow"></span>
+          @if (isOrganizer()) {
+            <button class="round" (click)="edit()" aria-label="Modifier"><app-icon name="edit" /></button>
+          }
+          <button class="round" (click)="menu()" aria-label="Plus d'actions"><app-icon name="more_horiz" /></button>
+        </div>
+        @if (isOrganizer()) {
+          <button class="cover-button" (click)="pickCover()"><app-icon name="image" /> Couverture</button>
+        }
+      </app-event-cover>
+
+      <header>
+        @if (countdown(); as label) {
+          <span class="countdown">{{ label }}</span>
+        }
+        <h1>{{ event.title }}</h1>
+        <div class="chips">
+          <span class="row organizer">
+            <app-avatar [userId]="event.organizerId" [size]="20" />
+            Organisé par {{ people.name(event.organizerId) === 'Vous' ? 'vous' : people.name(event.organizerId) }}
+          </span>
+          @if (event.kind === 'SURPRISE') {
+            <span class="pill gradient" aria-label="Surprise : la personne fêtée ne voit pas cet événement"
+              >🤫 Surprise</span
+            >
+          }
+          @if (visibility(); as v) {
+            <span class="pill"><app-icon [name]="v.icon"></app-icon> {{ v.label }}</span>
+          }
+        </div>
+        @if (event.communityId) {
+          <button class="btn btn-plain" (click)="nav.open('community', event.communityId)">
+            <app-icon name="groups"></app-icon> Voir la communauté
+          </button>
+        }
+      </header>
+
+      @if (isInvited()) {
+        <div class="invited">
+          <app-icon name="mail.fill" aria-hidden="true"></app-icon>
+          <span class="grow">
+            <strong>{{ people.plainName(event.organizerId) }} vous invite</strong>
+            <small class="muted">Rejoignez l'événement, ou déclinez l'invitation.</small>
+          </span>
+          <button class="btn btn-danger" [disabled]="busy()" (click)="declineInvitation()">Décliner</button>
+        </div>
+      }
+
+      <!-- What the viewer can do: answer a community event, invite, leave, or join. -->
+      @if (event.communityId && !isOrganizer()) {
+        <section class="stack-sm">
+          <h3>Vous venez ?</h3>
+          <ion-segment [value]="myResponse()" (ionChange)="respond($any($event.detail.value))">
+            @for (a of answers; track a.value) {
+              <ion-segment-button [value]="a.value">{{ a.label }}</ion-segment-button>
+            }
+          </ion-segment>
+        </section>
+      } @else if (isOrganizer()) {
+        <div class="row">
+          <span class="grow organizing"><app-icon name="star.fill"></app-icon> Vous organisez</span>
+          @if (canInvite()) {
+            <button class="btn btn-secondary" (click)="invite()">
+              <app-icon name="person_add"></app-icon>
+              {{
+                participants()?.invitedIds?.length
+                  ? 'Inviter · ' + participants()?.invitedIds?.length
+                  : 'Inviter des amis'
+              }}
+            </button>
+          }
+        </div>
+      } @else if (isParticipant()) {
+        <div class="row">
+          <span class="btn btn-tint"><app-icon name="check" /> Inscrit</span>
+          <button class="btn btn-secondary" [disabled]="busy()" (click)="toggle()">Quitter</button>
+        </div>
+      } @else if (!isPast() && joinable()) {
+        <button class="btn btn-primary large block" [disabled]="busy()" (click)="toggle()">
+          @if (busy()) {
+            <ion-spinner name="crescent"></ion-spinner>
+          } @else {
+            <app-icon name="person_add.fill"></app-icon> Rejoindre
+          }
+        </button>
+      }
+      @if (conflicts().length && isParticipant()) {
+        <p class="conflict">⚠️ Chevauche {{ conflictTitles() }}</p>
+      }
+
+      <section class="stack-sm">
+        @if (openPoll()) {
+          <div class="info">
+            <app-icon name="event_upcoming"></app-icon>
+            <span
+              ><strong>La date n'est pas encore fixée</strong
+              ><small class="muted">Votez pour vos créneaux ci-dessous</small></span
+            >
+          </div>
+        } @else {
+          <div class="info">
+            <app-icon name="calendar_today"></app-icon>
+            <span
+              >{{ when() }}
+              @if (isToday()) {
+                <small class="muted">C'est aujourd'hui</small>
+              }
+            </span>
+          </div>
+          @if (!isPast()) {
+            <button class="btn btn-secondary self-start" (click)="addToCalendar()">
+              <app-icon name="calendar_today"></app-icon> Ajouter à mon calendrier
+            </button>
+          }
+        }
+        @if (event.location) {
+          <div class="info">
+            <app-icon name="location_on"></app-icon><span>{{ event.location }}</span>
+          </div>
+        }
+        @if (event.coordinates) {
+          <div #map class="mini-map"></div>
+          <button class="btn btn-secondary self-start" (click)="directions()">
+            <app-icon name="near_me"></app-icon> Itinéraire
+          </button>
+        }
+      </section>
+
+      @if (openPoll() && event.poll; as poll) {
+        <section class="stack-sm">
+          <h3><app-icon name="bar_chart"></app-icon> Sondage en cours</h3>
+          <small class="muted">Indiquez vos disponibilités pour chaque créneau.</small>
+          @for (slot of poll.slots; track slot.id) {
+            <div class="slot card">
+              <div class="row">
+                <span class="grow">
+                  <strong>{{ day(slot.start) }}</strong>
+                  <small class="muted">{{ range(slot.start, slot.end) }}</small>
+                </span>
+                <span class="count yes"><app-icon name="check_circle.fill"></app-icon> {{ slot.yes.length }}</span>
+                <span class="count maybe"><app-icon name="help.fill"></app-icon> {{ slot.maybe.length }}</span>
+              </div>
+              <ion-segment [value]="answerFor(slot)" (ionChange)="vote(slot, $any($event.detail.value))">
+                @for (a of answers; track a.value) {
+                  <ion-segment-button [value]="a.value">{{ a.label }}</ion-segment-button>
+                }
+              </ion-segment>
+              @if (slot.yes.length) {
+                <app-avatar-stack [userIds]="slot.yes" [limit]="6" [size]="22" />
+              }
+              @if (isOrganizer()) {
+                @if (slotPast(slot)) {
+                  <small class="muted"><app-icon name="schedule"></app-icon> Créneau passé</small>
+                } @else {
+                  <button class="btn btn-secondary self-start" [disabled]="busy()" (click)="fix(slot)">
+                    <app-icon name="push_pin.fill"></app-icon> Fixer cette date
+                  </button>
+                }
+              }
+            </div>
+          }
+        </section>
+      }
+      @if (participants(); as p) {
+        <button class="card row participants" (click)="showParticipants()">
+          <span class="grow">
+            <strong>{{ p.count === 1 ? '1 participant' : p.count + ' participants' }}</strong>
+            @if (p.friendsGoingIds.length) {
+              <small class="muted">dont {{ friendsLine() }}</small>
+            } @else if (!p.participantIds.length) {
+              <small class="muted">Rejoignez pour voir qui vient</small>
+            }
+          </span>
+          <app-avatar-stack [userIds]="faces()" />
+          <app-icon name="chevron_right" class="faint"></app-icon>
+        </button>
+      }
+      @if (isParticipant()) {
+        <div class="card links">
+          <button class="row link" (click)="nav.chat('event', event.id)">
+            <app-icon name="forum.fill"></app-icon>
+            <span class="grow"
+              ><strong>Fil du groupe</strong><small class="muted">Discutez avec les participants</small></span
+            >
+            <app-icon name="chevron_right" class="faint"></app-icon>
+          </button>
+          <button class="row link" (click)="nav.open('event', event.id, 'expenses')">
+            <app-icon name="payments.fill"></app-icon>
+            <span class="grow"
+              ><strong>Dépenses</strong><small class="muted">Qui a payé quoi, qui doit combien</small></span
+            >
+            <app-icon name="chevron_right" class="faint"></app-icon>
+          </button>
+        </div>
+      }
+      @if (event.description) {
+        <section class="stack-sm">
+          <h3>Description</h3>
+          <p class="muted description">{{ event.description }}</p>
+        </section>
+      }
+    </div>
+  } @else if (loadError()) {
+    <div class="bare-back"><ion-back-button defaultHref="/tabs/feed"></ion-back-button></div>
+    <app-empty title="Événement introuvable" icon="event_busy" message="Il a peut-être été supprimé." />
+  } @else {
+    <div class="bare-back"><ion-back-button defaultHref="/tabs/feed"></ion-back-button></div>
+    <div class="loading"><ion-spinner></ion-spinner></div>
+  }
+</ion-content>

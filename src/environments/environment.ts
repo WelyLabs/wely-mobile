@@ -1,16 +1,12 @@
-// This file can be replaced during build by using the `fileReplacements` array.
-// `ng build` replaces `environment.ts` with `environment.prod.ts`.
-// The list of file replacements can be found in `angular.json`.
+import type { Environment } from './environment.model';
 
-export const environment = {
+// Local stack (`wely up`): gateway :8081 and the mock Auth0 on :8080, which accepts any client id.
+export const environment: Environment = {
   production: false,
+  apiUrl: 'http://localhost:8081/api/v1',
+  rsocketUrl: 'ws://localhost:8081/rsocket',
+  authDomain: 'http://localhost:8080',
+  authClientId: 'wely-mobile-local',
+  authAudience: 'wely-api-local',
+  webUrl: 'http://localhost',
 };
-
-/*
- * For easier debugging in development mode, you can import the following file
- * to ignore zone related error stack frames such as `zone.run`, `zoneDelegate.invokeTask`.
- *
- * This import should be commented out in production mode because it will have a negative impact
- * on performance if an error is thrown.
- */
-// import 'zone.js/plugins/zone-error';  // Included with Angular CLI.

@@ -1,0 +1,82 @@
+@if (calls.call(); as call) {
+  <div class="screen call">
+    <p class="status">{{ status() }}</p>
+
+    @if (calls.participants().length) {
+      <div class="tiles" [class.one]="calls.participants().length === 1">
+        @for (p of calls.participants(); track p.userId) {
+          <div class="tile" [class.speaking]="calls.speakerId() === p.userId">
+            @if (p.hasVideo) {
+              <video [appMediaStream]="p.stream" autoplay playsinline></video>
+            } @else {
+              <app-avatar [userId]="p.userId" [size]="84" />
+              <!-- Their voice still plays without a picture. -->
+              <audio [appMediaStream]="p.stream" autoplay></audio>
+            }
+            <span class="name">{{ people.plainName(p.userId) }}</span>
+          </div>
+        }
+      </div>
+    } @else {
+      <div class="waiting">
+        <app-avatar-stack [userIds]="ringing()" [limit]="4" [size]="72" />
+        <strong>{{ ringingNames() }}</strong>
+      </div>
+    }
+
+    @if (calls.cameraOn() && calls.localStream(); as local) {
+      <video class="self" [appMediaStream]="local" autoplay playsinline muted></video>
+    }
+
+    <div class="controls">
+      <button
+        class="round"
+        [class.on]="calls.muted()"
+        (click)="calls.toggleMute()"
+        [attr.aria-label]="calls.muted() ? 'Réactiver le micro' : 'Couper le micro'"
+      >
+        <app-icon [name]="calls.muted() ? 'mic_off.fill' : 'mic.fill'"></app-icon>
+      </button>
+      <button
+        class="round"
+        (click)="calls.toggleCamera()"
+        [attr.aria-label]="calls.cameraOn() ? 'Couper la caméra' : 'Activer la caméra'"
+      >
+        <app-icon [name]="calls.cameraOn() ? 'videocam.fill' : 'videocam_off.fill'"></app-icon>
+      </button>
+      @if (calls.cameraOn()) {
+        <button class="round" (click)="calls.flipCamera()" aria-label="Changer de caméra">
+          <app-icon name="flip_camera_ios.fill"></app-icon>
+        </button>
+      }
+      <button class="round hang" (click)="calls.leave()" aria-label="Raccrocher">
+        <app-icon name="call.fill"></app-icon>
+      </button>
+    </div>
+  </div>
+} @else if (calls.incoming(); as call) {
+  <div class="screen incoming">
+    <span class="spacer"></span>
+    <span class="ring"><app-avatar [userId]="call.startedBy" [size]="112" /></span>
+    <h1>{{ people.plainName(call.startedBy) }}</h1>
+    <span class="kind">
+      <app-icon [name]="call.media === 'VIDEO' ? 'videocam.fill' : 'call.fill'"></app-icon>
+      {{ call.media === 'VIDEO' ? 'Appel vidéo Wely' : 'Appel audio Wely' }}
+    </span>
+    <span class="spacer"></span>
+    <div class="answer">
+      <span>
+        <button class="round big hang" (click)="calls.decline(call)" aria-label="Refuser">
+          <app-icon name="call.fill"></app-icon>
+        </button>
+        Refuser
+      </span>
+      <span>
+        <button class="round big accept" (click)="calls.join(call.id)" aria-label="Répondre">
+          <app-icon [name]="call.media === 'VIDEO' ? 'videocam.fill' : 'call.fill'"></app-icon>
+        </button>
+        Répondre
+      </span>
+    </div>
+  </div>
+}

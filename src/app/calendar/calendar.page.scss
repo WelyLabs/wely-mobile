@@ -1,0 +1,415 @@
+.month-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: calc(12px + var(--ion-safe-area-top, 0px)) 16px 6px;
+
+  // Shrinks with the screen, and gives way to the pill rather than running under it.
+  h1 {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    overflow: hidden;
+    font-size: clamp(20px, 6vw, 28px);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+
+    &.range {
+      font-size: clamp(17px, 5vw, 22px);
+    }
+  }
+}
+
+.nav-pill {
+  display: flex;
+  flex: none;
+  align-items: center;
+  padding: 3px;
+  border-radius: 14px;
+  background: var(--bg-subtle);
+
+  button {
+    display: grid;
+    place-items: center;
+    min-width: 32px;
+    height: 34px;
+    padding: 0 4px;
+    border: 0;
+    border-radius: 12px;
+    background: none;
+    color: var(--ink);
+    font: inherit;
+    font-size: 22px;
+  }
+}
+
+.view {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 34px;
+  padding: 0 4px 0 10px;
+  border-radius: 11px;
+  background: var(--bg-card);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  font-size: 14px;
+  font-weight: 500;
+
+  select {
+    appearance: none;
+    padding-right: 4px;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    font: inherit;
+    outline: none;
+  }
+
+  app-icon {
+    font-size: 20px;
+    pointer-events: none;
+  }
+}
+
+.tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 8px 6px 16px;
+}
+
+.today {
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--bg-subtle);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.circle-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--bg-subtle);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+
+  &.on {
+    background: var(--accent-gradient);
+    color: #fff;
+  }
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  row-gap: 2px;
+  padding: 0 8px 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.weekday {
+  padding: 6px 0;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-3);
+}
+
+.day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-height: 50px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+
+  &.out {
+    opacity: 0.35;
+  }
+}
+
+.number {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  font-size: 16px;
+
+  .today & {
+    box-shadow: inset 0 0 0 1.5px var(--brand-blue);
+    color: var(--brand-blue);
+    font-weight: 700;
+  }
+
+  .selected & {
+    background: var(--ion-color-primary);
+    box-shadow: none;
+    color: #fff;
+    font-weight: 600;
+  }
+
+  // Birthdays: a warm glow for one's own, a gradient ring for an intimate, a tint for a close one.
+  &.bday-mine {
+    font-weight: 700;
+    box-shadow: 0 0 10px 4px color-mix(in srgb, #ed5c96 35%, transparent);
+  }
+
+  &.bday-intimate::before {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    border-radius: 50%;
+    padding: 2px;
+    background: conic-gradient(#3b82f6, #8274f7, #b168e4, #d45fc2, #ed5c96, #fa6263, #f97316, #3b82f6);
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+  }
+
+  &.bday-close {
+    background: color-mix(in srgb, var(--brand-orange) 16%, transparent);
+  }
+
+  &.bday-friend {
+    background: color-mix(in srgb, var(--ink-2) 8%, transparent);
+  }
+}
+
+.bday-emoji {
+  position: absolute;
+  top: -4px;
+  right: -6px;
+  font-size: 11px;
+}
+
+.dots {
+  display: flex;
+  gap: 3px;
+  height: 5px;
+
+  i {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--brand-orange);
+
+    &.mine {
+      background: var(--brand-blue);
+    }
+
+    &.tentative {
+      background: var(--ink-3);
+    }
+  }
+}
+
+.agenda {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 16px 24px;
+
+  h3 {
+    margin: 0 0 4px;
+    font-size: 17px;
+    font-weight: 600;
+  }
+}
+
+.label {
+  margin: 4px 0 0;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.circle-label {
+  margin-top: 12px;
+}
+
+.nothing {
+  margin: 24px 0 0;
+  text-align: center;
+  color: var(--ink-2);
+}
+
+.small {
+  font-size: 15px;
+  margin: 0;
+}
+
+.event-row,
+.circle-row,
+.birthday {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--bg-card);
+  color: var(--ink);
+  font: inherit;
+  text-align: start;
+
+  .grow {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  small {
+    font-size: 12px;
+  }
+
+  strong {
+    font-weight: 600;
+  }
+}
+
+.event-row {
+  align-items: stretch;
+
+  &.tentative {
+    outline: 1px dashed var(--ink-3);
+    outline-offset: -1px;
+  }
+
+  app-icon {
+    align-self: center;
+  }
+}
+
+.bar {
+  flex: none;
+  width: 4px;
+  border-radius: 2px;
+  background: var(--brand-orange);
+
+  &.mine {
+    background: var(--brand-blue);
+  }
+
+  &.tentative {
+    background: var(--ink-3);
+  }
+}
+
+.italic {
+  font-style: italic;
+}
+
+.proposed {
+  color: var(--brand-orange);
+  font-weight: 500;
+}
+
+.surprise {
+  margin-inline-start: 6px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: var(--brand-gradient);
+  color: #fff;
+  font-size: 11px;
+  font-style: normal;
+}
+
+.circle-row {
+  padding: 10px;
+  border: 1px solid color-mix(in srgb, #b168e4 35%, transparent);
+
+  &:disabled {
+    opacity: 1;
+  }
+}
+
+.birthday {
+  .emoji {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--ink-2) 10%, transparent);
+    font-size: 22px;
+  }
+
+  small {
+    color: var(--ink-2);
+  }
+
+  &.tone-mine,
+  &.tone-intimate {
+    border: 1.5px solid #b168e4;
+
+    .emoji {
+      background: color-mix(in srgb, #b168e4 20%, transparent);
+    }
+  }
+
+  &.tone-close {
+    background: color-mix(in srgb, var(--brand-orange) 8%, var(--bg-card));
+
+    .emoji {
+      background: color-mix(in srgb, var(--brand-orange) 18%, transparent);
+    }
+
+    small {
+      color: var(--brand-orange);
+    }
+  }
+}
+
+.banner {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--brand-gradient);
+  color: #fff;
+  box-shadow: 0 5px 14px color-mix(in srgb, var(--brand-orange) 30%, transparent);
+
+  strong {
+    font-size: 20px;
+  }
+
+  span {
+    font-size: 15px;
+    opacity: 0.92;
+  }
+}
+
+.cal-head {
+  background: var(--bg-canvas);
+}
+
+.swipe {
+  touch-action: pan-y;
+
+  &.animating {
+    transition: transform 0.18s ease-out;
+  }
+}

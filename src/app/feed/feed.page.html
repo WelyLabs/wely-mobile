@@ -1,0 +1,76 @@
+<ion-header class="ion-no-border">
+  <div class="page-head">
+    <h1>Découvrir</h1>
+    <app-notification-bell />
+  </div>
+  <p class="page-subtitle">Les sorties à venir de vos amis et autour de vous.</p>
+  <ion-segment [value]="mode()" (ionChange)="mode.set($any($event.detail.value))" class="mode">
+    <ion-segment-button value="feed" layout="icon-start"
+      ><app-icon name="view_agenda" /><ion-label>Fil</ion-label></ion-segment-button
+    >
+    <ion-segment-button value="map" layout="icon-start"
+      ><app-icon name="map" /><ion-label>Carte</ion-label></ion-segment-button
+    >
+  </ion-segment>
+</ion-header>
+
+<ion-content [scrollY]="mode() === 'feed'">
+  @if (mode() === 'map') {
+    <app-events-map />
+  } @else {
+    <ion-refresher slot="fixed" (ionRefresh)="load($any($event))">
+      <ion-refresher-content></ion-refresher-content>
+    </ion-refresher>
+
+    @if (reunions().length) {
+      <section class="card reunions">
+        <h3>
+          <app-icon name="waving_hand.fill" class="gradient-icon" aria-hidden="true"></app-icon> Ça fait longtemps
+        </h3>
+        @for (candidate of reunions(); track candidate.friendId) {
+          <div class="reunion">
+            <button class="row who" (click)="nav.person(candidate.friendId, people.myId())">
+              <app-avatar [userId]="candidate.friendId" [name]="candidate.name" [size]="44" />
+              <span class="grow">
+                <strong>{{ candidate.name }}</strong>
+                <small class="muted">{{ line(candidate) }}</small>
+              </span>
+            </button>
+            <div class="row">
+              <button class="btn btn-primary grow" (click)="propose(candidate)">
+                <app-icon name="calendar_today"></app-icon> Proposer une sortie
+              </button>
+              <button class="btn btn-secondary" (click)="later(candidate)">Plus tard</button>
+            </div>
+          </div>
+        }
+      </section>
+    }
+    @if (upcoming().length === 0) {
+      <app-empty
+        title="Rien de prévu pour l'instant"
+        icon="auto_awesome"
+        message="Quand vos amis organisent des sorties, elles apparaissent ici."
+      />
+    }
+    @for (section of sections(); track section.title) {
+      <h2 class="section">{{ section.title }}</h2>
+      @for (event of section.events; track event.id) {
+        <div class="item" role="link" tabindex="0" (click)="nav.event(event.id)" (keydown.enter)="nav.event(event.id)">
+          <app-event-card [event]="event" />
+          <span class="join">
+            @if (event.organizerId === people.myId()) {
+              <span class="chip glass"><app-icon name="star.fill"></app-icon> Vous organisez</span>
+            } @else if (joined().has(event.id)) {
+              <span class="chip ok"><app-icon name="check"></app-icon> Inscrit</span>
+            } @else if (event.kind !== 'BIRTHDAY') {
+              <button class="chip blue" [disabled]="joining().has(event.id)" (click)="join(event, $event)">
+                <app-icon name="add"></app-icon> Rejoindre
+              </button>
+            }
+          </span>
+        </div>
+      }
+    }
+  }
+</ion-content>

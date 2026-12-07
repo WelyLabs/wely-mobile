@@ -33,9 +33,14 @@
                 "output": "assets"
               }
             ],
-            "styles": ["src/global.scss", "src/theme/variables.scss"],
+            "styles": [
+              "src/global.scss",
+              "src/theme/variables.scss",
+              { "input": "node_modules/maplibre-gl/dist/maplibre-gl.css", "bundleName": "maplibre", "inject": false }
+            ],
             "scripts": [],
-            "browser": "src/main.ts"
+            "browser": "src/main.ts",
+            "allowedCommonJsDependencies": ["buffer", "rsocket-core", "rsocket-websocket-client", "maplibre-gl"]
           },
           "configurations": {
             "production": {
@@ -47,8 +52,8 @@
                 },
                 {
                   "type": "anyComponentStyle",
-                  "maximumWarning": "2kb",
-                  "maximumError": "4kb"
+                  "maximumWarning": "6kb",
+                  "maximumError": "10kb"
                 }
               ],
               "fileReplacements": [
@@ -73,6 +78,7 @@
         },
         "serve": {
           "builder": "@angular/build:dev-server",
+          "options": { "port": 8100 },
           "configurations": {
             "production": {
               "buildTarget": "app:build:production"
@@ -116,7 +122,10 @@
     }
   },
   "cli": {
-    "schematicCollections": ["@ionic/angular-toolkit"]
+    "schematicCollections": [
+      "@ionic/angular-toolkit"
+    ],
+    "analytics": false
   },
   "schematics": {
     "@ionic/angular-toolkit:component": {

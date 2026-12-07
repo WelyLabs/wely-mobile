@@ -38,6 +38,11 @@ module.exports = defineConfig([
     },
   },
   {
+    // Test doubles: their shape follows what they stand in for.
+    files: ['src/testing/**/*.ts'],
+    rules: { '@typescript-eslint/explicit-module-boundary-types': 'off' },
+  },
+  {
     files: ['**/*.html'],
     extends: [angular.configs.templateRecommended, angular.configs.templateAccessibility],
     rules: {},

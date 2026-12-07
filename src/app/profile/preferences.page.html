@@ -1,0 +1,122 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start"><ion-back-button defaultHref="/tabs/profile"></ion-back-button></ion-buttons>
+    <ion-title>Préférences</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <div class="page">
+    <p class="muted intro">Gardées avec votre compte, sur tous vos appareils.</p>
+
+    <section class="card pref">
+      <h3>Thème</h3>
+      <small class="muted">L'apparence de Wely.</small>
+      <div class="themes">
+        @for (t of themes; track t.value) {
+          <button
+            class="theme"
+            [class.selected]="theme.preference() === t.value"
+            [attr.aria-pressed]="theme.preference() === t.value"
+            [attr.aria-label]="'Thème ' + t.label"
+            [disabled]="savingTheme()"
+            (click)="choose(t.value)"
+          >
+            <span class="mini" [class]="'mini ' + t.value.toLowerCase()"><i></i><i></i><i></i></span>
+            <span class="label"><app-icon [name]="t.icon"></app-icon> {{ t.label }}</span>
+            @if (theme.preference() === t.value) {
+              <app-icon name="check_circle.fill" class="check"></app-icon>
+            }
+          </button>
+        }
+      </div>
+      @if (themeError()) {
+        <p class="error">{{ themeError() }}</p>
+      }
+    </section>
+
+    <section class="card pref">
+      <h3>Notifications</h3>
+      <small class="muted">Ce dont Wely vous prévient, dans le centre de notifications.</small>
+      @if (prefs(); as p) {
+        <div class="toggles">
+          @for (c of categories; track c.key) {
+            <div class="row toggle">
+              <span class="grow"
+                ><strong>{{ c.title }}</strong
+                ><small class="muted">{{ c.detail }}</small></span
+              >
+              <ion-toggle
+                [checked]="p[c.key]"
+                (ionChange)="toggle(c.key, $event.detail.checked)"
+                [attr.aria-label]="c.title"
+              ></ion-toggle>
+            </div>
+          }
+        </div>
+      } @else if (!prefsError()) {
+        <ion-spinner></ion-spinner>
+      }
+      @if (prefsError()) {
+        <p class="error">{{ prefsError() }}</p>
+      }
+    </section>
+
+    <section class="card pref">
+      <h3>Compte</h3>
+      <small class="muted">
+        Supprimer votre compte efface votre profil et vos données personnelles. Vos messages restent visibles par ceux à
+        qui vous les avez envoyés, sous « Utilisateur supprimé ».
+      </small>
+      @if (!deleting()) {
+        <button class="btn btn-danger self-start" [disabled]="deletionAllowed() !== true" (click)="deleting.set(true)">
+          <app-icon name="delete"></app-icon> Supprimer mon compte
+        </button>
+        @if (deletionAllowed() === false) {
+          <small class="muted">Le compte de démonstration ne peut pas être supprimé.</small>
+        }
+      } @else {
+        <div class="danger-zone">
+          <strong>La suppression est immédiate et définitive.</strong>
+          <ul>
+            @for (line of consequences; track line) {
+              <li>{{ line }}</li>
+            }
+          </ul>
+          <label>
+            Pour confirmer, tapez <strong>{{ handle() }}</strong>
+            <input
+              class="field"
+              [placeholder]="handle()"
+              autocapitalize="off"
+              autocomplete="off"
+              [ngModel]="typedHandle()"
+              (ngModelChange)="typedHandle.set($event)"
+            />
+          </label>
+          <small class="muted">Vous devrez peut-être vous reconnecter pour confirmer.</small>
+          @if (deleteError()) {
+            <p class="error">{{ deleteError() }}</p>
+          }
+          <div class="row">
+            <button class="btn btn-secondary" (click)="deleting.set(false)" [disabled]="running()">Annuler</button>
+            <button class="btn btn-danger solid grow" [disabled]="!canDelete()" (click)="deleteAccount()">
+              @if (running()) {
+                <ion-spinner name="crescent"></ion-spinner>
+              } @else {
+                Supprimer définitivement
+              }
+            </button>
+          </div>
+        </div>
+      }
+    </section>
+
+    <section class="card pref">
+      <h3>À propos</h3>
+      <div class="row about">
+        <span class="grow">Serveur</span><span class="muted">{{ server }}</span>
+      </div>
+    </section>
+  </div>
+</ion-content>

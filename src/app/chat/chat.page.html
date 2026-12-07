@@ -1,0 +1,156 @@
+<ion-header>
+  <ion-toolbar class="chat-bar">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/messages"></ion-back-button>
+    </ion-buttons>
+    <ion-title>
+      <button class="title" [disabled]="!otherId()" (click)="otherId() && nav.openIn('social', 'person', otherId()!)">
+        @if (otherId(); as id) {
+          <app-avatar [userId]="id" [size]="40" />
+        } @else {
+          <span class="group">{{ title().charAt(0).toUpperCase() }}</span>
+        }
+        <span class="names">
+          <span class="ellipsis">{{ title() }}</span>
+          @if (subtitle()) {
+            <small [class.online]="presence()?.online">{{ subtitle() }}</small>
+          }
+        </span>
+      </button>
+    </ion-title>
+    @if (conversation()) {
+      <ion-buttons slot="end">
+        <ion-button (click)="startCall('AUDIO')" aria-label="Appel audio"
+          ><app-icon slot="icon-only" name="call"></app-icon
+        ></ion-button>
+        <ion-button (click)="startCall('VIDEO')" aria-label="Appel vidéo"
+          ><app-icon slot="icon-only" name="videocam"></app-icon
+        ></ion-button>
+      </ion-buttons>
+    }
+  </ion-toolbar>
+  @if (liveCall(); as call) {
+    @if (calls.call()?.id !== call.id) {
+      <button class="join-bar" (click)="calls.join(call.id)">
+        <app-icon [name]="call.media === 'VIDEO' ? 'videocam.fill' : 'call.fill'"></app-icon>
+        <span class="grow">Appel en cours</span>
+        <strong>Rejoindre</strong>
+      </button>
+    }
+  }
+</ion-header>
+
+<ion-content class="thread">
+  @if (conversation()) {
+    @if (oldestBucket() > 0) {
+      <button class="btn btn-plain older" (click)="loadOlder()">Messages précédents</button>
+    }
+    @if (!messages().length) {
+      <p class="empty muted">Personne n'a encore écrit. Lancez la discussion !</p>
+    }
+    @for (row of rows(); track row.key) {
+      @if (row.day) {
+        <p class="day">{{ row.day }}</p>
+      }
+      @if (row.system) {
+        <p class="system">{{ row.message.content }}</p>
+      } @else {
+        <div class="line" [class.mine]="row.mine">
+          @if (!row.mine) {
+            @if (row.showAuthor) {
+              <app-avatar [userId]="row.message.senderId" [size]="26" [name]="row.message.senderName ?? undefined" />
+            } @else {
+              <span class="spacer"></span>
+            }
+          }
+          <div class="col">
+            @if (row.showAuthor) {
+              <small class="author">{{ row.message.senderName ?? people.plainName(row.message.senderId) }}</small>
+            }
+            @if (row.message.photo; as photo) {
+              @if (photo.removed || !photo.url) {
+                <span class="removed"
+                  ><app-icon name="image"></app-icon> Photo {{ photo.removed ? 'retirée' : 'indisponible' }}</span
+                >
+              } @else {
+                <button class="photo-button" (click)="viewPhoto(photoUrl(photo.url)!)" aria-label="Agrandir la photo">
+                  <img
+                    class="photo"
+                    [src]="photoUrl(photo.url)"
+                    alt="Photo"
+                    [style.aspect-ratio]="photo.width && photo.height ? photo.width + '/' + photo.height : '1'"
+                  />
+                </button>
+              }
+            }
+            @if (row.invitation) {
+              <div class="invitation" [class.pending]="row.message.pending">
+                <small><app-icon name="calendar_today"></app-icon> Invitation à un événement</small>
+                @if (intro(row.message.content)) {
+                  <span>{{ intro(row.message.content) }}</span>
+                }
+                <button class="btn btn-primary" (click)="nav.openIn('messages', 'event', row.invitation)">
+                  Voir l'événement
+                </button>
+              </div>
+            } @else if (row.message.content) {
+              <span class="bubble" [class.pending]="row.message.pending">{{ row.message.content }}</span>
+            }
+            <small class="meta">
+              @if (row.message.failed) {
+                <button class="retry" (click)="retry(row.message)">
+                  <app-icon name="error"></app-icon> Non envoyé · Réessayer
+                </button>
+              } @else {
+                {{ row.message.pending ? 'Envoi…' : time(row.message) }}
+              }
+            </small>
+          </div>
+        </div>
+      }
+    }
+  } @else if (loadError()) {
+    <app-empty title="Conversation indisponible" icon="forum" [message]="loadError()" />
+  } @else {
+    <div class="loading"><ion-spinner></ion-spinner></div>
+  }
+</ion-content>
+
+@if (conversation(); as c) {
+  <ion-footer>
+    <ion-toolbar>
+      @if (c.readOnly) {
+        <p class="readonly muted">Cette conversation ne peut plus recevoir de messages.</p>
+      } @else {
+        <form class="composer" (ngSubmit)="send()">
+          <button
+            type="button"
+            class="icon"
+            (click)="pickPhoto()"
+            [disabled]="sendingPhoto()"
+            aria-label="Envoyer une photo"
+          >
+            @if (sendingPhoto()) {
+              <ion-spinner name="crescent"></ion-spinner>
+            } @else {
+              <app-icon name="add_photo_alternate"></app-icon>
+            }
+          </button>
+          <ion-textarea
+            name="draft"
+            [(ngModel)]="draft"
+            placeholder="Message"
+            aria-label="Message"
+            [autoGrow]="true"
+            rows="1"
+            enterkeyhint="send"
+            (keydown.enter)="$event.preventDefault(); send()"
+          ></ion-textarea>
+          <button type="submit" class="icon send" [disabled]="!draft.trim()" aria-label="Envoyer">
+            <app-icon name="send.fill"></app-icon>
+          </button>
+        </form>
+      }
+    </ion-toolbar>
+  </ion-footer>
+}

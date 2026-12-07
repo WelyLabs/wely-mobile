@@ -1,0 +1,135 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start"><ion-back-button defaultHref="/tabs/social"></ion-back-button></ion-buttons>
+    <ion-title>{{ community()?.name }}</ion-title>
+    @if (community()?.role) {
+      <ion-buttons slot="end">
+        <ion-button (click)="menu()" aria-label="Plus d'actions"
+          ><app-icon slot="icon-only" name="more_horiz"></app-icon
+        ></ion-button>
+      </ion-buttons>
+    }
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <ion-refresher slot="fixed" (ionRefresh)="load($any($event))"
+    ><ion-refresher-content></ion-refresher-content
+  ></ion-refresher>
+
+  @if (community(); as c) {
+    <section class="card header">
+      <div class="row">
+        @if (c.role === 'ADMIN') {
+          <button
+            class="badge-button"
+            (click)="pickPicture()"
+            [disabled]="busy()"
+            aria-label="Changer l'image de la communauté"
+          >
+            <app-community-badge [community]="c" [size]="64" />
+            <span class="camera"><app-icon name="photo_camera.fill"></app-icon></span>
+          </button>
+        } @else {
+          <app-community-badge [community]="c" [size]="64" />
+        }
+        <span class="grow">
+          <strong class="name">{{ c.name }}</strong>
+          <small class="muted">
+            <app-icon [name]="c.visibility === 'PRIVATE' ? 'lock' : 'public'"></app-icon>
+            {{ c.visibility === 'PRIVATE' ? 'Privée' : 'Publique' }} · {{ c.memberCount }} membre{{
+              c.memberCount > 1 ? 's' : ''
+            }}
+          </small>
+        </span>
+      </div>
+      @if (c.description) {
+        <p>{{ c.description }}</p>
+      }
+      @if (c.interests.length) {
+        <div class="tags">
+          @for (interest of c.interests; track interest) {
+            <span class="tag">{{ interest }}</span>
+          }
+        </div>
+      }
+      @if (c.friendMembers.length) {
+        <div class="row">
+          <app-avatar-stack [userIds]="ids(c)" [size]="24" />
+          <small class="muted">{{ friendsLine(c) }}</small>
+        </div>
+      }
+      @if (!c.role) {
+        <button class="btn btn-primary block" [disabled]="c.visibility === 'PRIVATE' || busy()" (click)="join()">
+          {{ c.visibility === 'PRIVATE' ? 'Sur invitation uniquement' : 'Rejoindre' }}
+        </button>
+      }
+    </section>
+
+    @if (c.role) {
+      <p class="section-title">Événements</p>
+      <div class="card list">
+        @for (event of list(); track event.id) {
+          <button class="row item" (click)="nav.event(event.id)">
+            <span class="grow">
+              <strong>{{ event.title }}</strong>
+              <small class="muted">{{ when(event) }}</small>
+              @if (event.responses; as r) {
+                <small class="muted">{{ r.yes.length }} oui · {{ r.maybe.length }} peut-être</small>
+              }
+            </span>
+            <app-icon name="chevron_right" class="faint"></app-icon>
+          </button>
+        } @empty {
+          <p class="muted item">Aucun événement à venir.</p>
+        }
+        <button class="row item link" (click)="publish()">
+          <app-icon name="calendar_today"></app-icon> Publier un événement
+        </button>
+      </div>
+
+      <p class="section-title">Membres ({{ members().length }})</p>
+      <div class="card list">
+        @for (member of members(); track member.userId) {
+          <button class="row item" (click)="openMember(member)">
+            <app-avatar [userId]="member.userId" [name]="member.userName" />
+            <span class="grow">
+              <strong>{{ member.userId === people.myId() ? 'Vous' : member.userName }}</strong>
+              <small class="muted">{{ member.role === 'ADMIN' ? 'Admin' : 'Membre' }}</small>
+            </span>
+            <app-icon name="chevron_right" class="faint"></app-icon>
+          </button>
+        }
+        @if (c.role === 'ADMIN') {
+          <button class="row item link" (click)="invite()">
+            <app-icon name="person_add"></app-icon> Inviter des amis
+          </button>
+        }
+      </div>
+      @if (c.role === 'ADMIN') {
+        <p class="footer">Touchez un membre pour le nommer admin ou le retirer.</p>
+      }
+      @if (c.role === 'ADMIN' && invitations().length) {
+        <p class="section-title">Invitations en attente</p>
+        <div class="card list">
+          @for (invitation of invitations(); track invitation.token) {
+            <div class="row item">
+              <app-avatar [userId]="invitation.inviteeId" [name]="invitation.inviteeName ?? undefined" />
+              <span class="grow">
+                <strong>{{ invitation.inviteeName ?? people.plainName(invitation.inviteeId) }}</strong>
+                <small class="muted">{{ expires(invitation) }}</small>
+              </span>
+              <button class="btn btn-danger small" [disabled]="busy()" (click)="revoke(invitation)">Révoquer</button>
+            </div>
+          }
+        </div>
+      }
+    } @else if (c.visibility === 'PRIVATE') {
+      <p class="muted center">Réservé aux membres : rejoignez la communauté pour voir son contenu.</p>
+    }
+  } @else if (loadError()) {
+    <app-empty title="Communauté introuvable" icon="groups" message="Elle n'existe plus, ou vous n'y avez pas accès." />
+  } @else {
+    <div class="loading"><ion-spinner></ion-spinner></div>
+  }
+</ion-content>

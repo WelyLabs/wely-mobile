@@ -1,0 +1,116 @@
+ion-header {
+  background: var(--bg-canvas);
+}
+
+.mode {
+  width: auto;
+  margin: 0 16px 8px;
+}
+
+app-events-map {
+  margin: 8px 16px 16px;
+  height: calc(100% - 24px);
+  border-radius: var(--card-radius);
+  overflow: hidden;
+}
+
+.section {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin: 0;
+  padding: 10px 16px 6px;
+  background: var(--bg-canvas);
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.item {
+  position: relative;
+  margin: 0 16px 16px;
+  cursor: pointer;
+}
+
+.join {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+
+  &.glass {
+    background: color-mix(in srgb, var(--bg-card) 85%, transparent);
+    backdrop-filter: blur(10px);
+    color: var(--ink);
+  }
+
+  &.ok {
+    background: var(--success);
+  }
+
+  &.blue {
+    background: var(--brand-blue);
+  }
+}
+
+.reunions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 8px 16px 16px;
+  padding: 14px;
+
+  h3 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font-size: 17px;
+    font-weight: 600;
+  }
+
+  .gradient-icon {
+    color: #b168e4;
+  }
+}
+
+.reunion {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  & + & {
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+}
+
+.who {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: start;
+
+  .grow {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  small {
+    font-size: 12px;
+  }
+}

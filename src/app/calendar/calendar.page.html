@@ -1,0 +1,186 @@
+<ion-header class="ion-no-border cal-head">
+  <!-- As wely-web on a phone: the month is the page's heading, the arrows in a soft pill. -->
+  <div class="month-header">
+    <h1 [class.range]="view() === 'days'">{{ title() }}</h1>
+    <div class="nav-pill">
+      <label class="view">
+        <select [value]="view()" (change)="setView($any($event.target).value)" aria-label="Affichage">
+          <option value="month">Mois</option>
+          <option value="days">3 jours</option>
+        </select>
+        <app-icon name="expand_more" />
+      </label>
+      <button (click)="slide(-1)" [attr.aria-label]="view() === 'month' ? 'Mois précédent' : 'Jours précédents'">
+        <app-icon name="chevron_left" />
+      </button>
+      <button (click)="slide(1)" [attr.aria-label]="view() === 'month' ? 'Mois suivant' : 'Jours suivants'">
+        <app-icon name="chevron_right" />
+      </button>
+    </div>
+  </div>
+  <div class="tools">
+    <button
+      class="circle-toggle"
+      [class.on]="showsCircle()"
+      (click)="toggleCircle()"
+      [attr.aria-pressed]="showsCircle()"
+    >
+      💝 Mon cercle
+    </button>
+    <button class="today" (click)="goToToday()">Aujourd'hui</button>
+    <span class="grow"></span>
+    <app-notification-bell />
+  </div>
+</ion-header>
+
+<ion-content>
+  <ion-refresher slot="fixed" (ionRefresh)="refresh($any($event))">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <!-- Follows the finger, then slides the next month (or days) in from the side it was pushed to. -->
+  <div
+    class="swipe"
+    [style.transform]="'translateX(' + dragX() + 'px)'"
+    [class.animating]="animating()"
+    (touchstart)="touchStart($event)"
+    (touchmove)="touchMove($event)"
+    (touchend)="touchEnd($event)"
+  >
+    @if (view() === 'days') {
+      <app-three-days [start]="selected()" [entries]="entries()" (open)="open($event)" (slot)="create($event)" />
+    } @else {
+      <div class="grid">
+        @for (symbol of weekdays; track $index) {
+          <span class="weekday">{{ symbol }}</span>
+        }
+        @for (day of grid(); track day.key) {
+          <button
+            class="day"
+            [class.out]="!day.inMonth"
+            [class.today]="day.today"
+            [class.selected]="day.selected"
+            [attr.aria-pressed]="day.selected"
+            (click)="select(day.date)"
+          >
+            <span class="number" [class]="day.tone ? 'number bday-' + day.tone : 'number'">
+              {{ day.date.getDate() }}
+              @if (day.tone) {
+                <span class="bday-emoji" aria-hidden="true">{{ day.emoji }}</span>
+              }
+            </span>
+            <span class="dots">
+              @for (entry of day.dots; track entry.id) {
+                <i [class.mine]="entry.mine" [class.tentative]="entry.tentative"></i>
+              }
+            </span>
+          </button>
+        }
+      </div>
+    }
+  </div>
+  @if (view() === 'month') {
+    <section class="agenda">
+      <h3>{{ dayTitle() }}</h3>
+
+      @for (birthday of dayBirthdays(); track birthday.userId) {
+        @if (birthday.mine && isToday()) {
+          <div class="banner">
+            <strong>Joyeux anniversaire, {{ birthday.name }} ! 🎂</strong>
+            <span>Toute la bande Wely te souhaite une magnifique journée.</span>
+          </div>
+        } @else {
+          <button class="birthday" [class]="'birthday tone-' + tone(birthday)" (click)="openBirthday(birthday)">
+            <span class="emoji">{{ emoji(birthday) }}</span>
+            <span class="grow">
+              <strong>{{ birthday.mine ? 'Ton anniversaire' : 'Anniversaire de ' + birthday.name }}</strong>
+              <small>
+                @if (birthday.mine) {
+                  🎂 Aujourd'hui
+                } @else if (birthday.surprise) {
+                  {{
+                    birthday.surprise.joined
+                      ? '🤫 Tu
+          fais partie de la surprise'
+                      : '🤫 Une surprise se prépare, rejoins-la'
+                  }}
+                } @else if (birthday.canOrganize) {
+                  Organise-lui une surprise, {{ birthday.name }} n'en saura rien
+                } @else {
+                  Un petit mot lui ferait plaisir.
+                }
+              </small>
+            </span>
+            @if (!birthday.mine) {
+              <app-icon name="chevron_right" class="faint" aria-hidden="true"></app-icon>
+            }
+          </button>
+        }
+      }
+      @if (dayEntries().length === 0) {
+        @if (dayBirthdays().length === 0) {
+          <p class="nothing">Rien de prévu ce jour-là.</p>
+        }
+      } @else {
+        @if (allDay().length) {
+          <p class="label">Toute la journée</p>
+          @for (entry of allDay(); track entry.id) {
+            <ng-container *ngTemplateOutlet="row; context: { $implicit: entry }" />
+          }
+        }
+        @for (entry of timed(); track entry.id) {
+          <ng-container *ngTemplateOutlet="row; context: { $implicit: entry }" />
+        }
+      }
+      @if (showsCircle()) {
+        <p class="label gradient-text circle-label">Mon cercle</p>
+        @for (entry of dayCircle(); track $index) {
+          <button class="circle-row" [disabled]="!entry.eventId" (click)="entry.eventId && nav.event(entry.eventId)">
+            <app-avatar [userId]="entry.userId" [size]="32" />
+            <span class="grow">
+              <small class="muted">{{ entry.allDay ? 'Toute la journée' : range(entry.start, entry.end) }}</small>
+              <strong [class.muted]="!entry.title"
+                >{{ people.plainName(entry.userId) }} · {{ entry.title ?? 'Occupé' }}</strong
+              >
+              @if (entry.location) {
+                <small class="muted ellipsis">📍 {{ entry.location }}</small>
+              }
+            </span>
+            @if (entry.eventId) {
+              <app-icon name="chevron_right" class="faint" aria-hidden="true"></app-icon>
+            }
+          </button>
+        } @empty {
+          <p class="muted small">Tes intimes n'ont rien de prévu ce jour-là.</p>
+        }
+      }
+    </section>
+  }
+
+  <ng-template #row let-entry>
+    <button class="event-row" [class.tentative]="entry.tentative" (click)="open(entry)">
+      <i class="bar" [class.mine]="entry.mine" [class.tentative]="entry.tentative"></i>
+      <span class="grow">
+        <small class="muted">{{ entry.allDay ? 'Toute la journée' : range(entry.start, entry.end) }}</small>
+        <strong [class.italic]="entry.tentative">
+          {{ entry.tentative ? '? ' + entry.event.title : entry.event.title }}
+          @if (entry.event.kind === 'SURPRISE') {
+            <span class="surprise">🤫 Surprise</span>
+          }
+        </strong>
+        @if (entry.event.location) {
+          <small class="muted ellipsis">📍 {{ entry.event.location }}</small>
+        }
+        @if (entry.tentative) {
+          <small class="proposed">Date proposée · sondage en cours</small>
+        }
+      </span>
+      <app-icon name="chevron_right" class="faint" aria-hidden="true"></app-icon>
+    </button>
+  </ng-template>
+  <ion-fab slot="fixed" vertical="bottom" horizontal="end">
+    <ion-fab-button class="wely-fab" (click)="create()" aria-label="Nouvel événement">
+      <app-icon name="add" />
+    </ion-fab-button>
+  </ion-fab>
+</ion-content>
